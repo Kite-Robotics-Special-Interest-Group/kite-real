@@ -75,6 +75,22 @@ python scripts/alicia_teleop_collect.py --self-test
 - 训练格式检查：`python scripts/check_teleop_format.py --root outputs/alicia_teleop`
 - 无手柄时可用键盘：W/S x、A/D y、Q/E z、Z/X yaw、O/C 夹爪、T 完成
 
+## 真机遥操作 GUI
+
+```bash
+# 只读检查：连接机器人、显示相机和手柄，不下发动作
+python scripts/alicia_real_teleop_gui.py --port COMx
+
+# 实际执行（确认急停/工作空间后）
+python scripts/alicia_real_teleop_gui.py --port COMx --execute
+```
+
+- GUI 左侧显示 front/wrist 相机，右侧显示连接状态、手柄图、采集帧数和操作引导
+- 首次输入自动开始记录；A/Start 完成并弹窗询问保存；B 丢弃；LB 保持/目标回当前
+- `--front-camera/--wrist-camera` 指定相机索引；`--speed-deg-s` 控制下发速度
+- 真机数据写入 `outputs/alicia_real_teleop/<timestamp>/`，格式与仿真示教一致
+- 未加 `--execute` 时是 **READ-ONLY**，不会移动机器人
+
 ## 当前边界
 
 - rot6d 已对齐官方行交错 `[b1x,b2x,b1y,b2y,b1z,b2z]`；
