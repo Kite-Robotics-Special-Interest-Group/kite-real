@@ -41,7 +41,7 @@ if hasattr(sys.stdout, "reconfigure") and not sys.stdout.isatty():
 if platform.system() == "Windows":
     os.environ.setdefault("MUJOCO_GL", "wgl")
 
-from kite.robot.alicia import load_config  # noqa: E402
+from kite.robot.alicia import Workspace, load_config  # noqa: E402
 from kite.sim.alicia import AliciaSimEnv  # noqa: E402
 from scripts.collect_alicia_episodes import Recorder  # noqa: E402
 from scripts.gamepad_overlay import GamepadWindow, draw_gamepad  # noqa: E402
@@ -315,6 +315,7 @@ class TeleopCollector:
         self.args = args
         self.gamepad = GamepadReader(args.controller)
         self.assist = not args.no_grasp_assist
+        self.workspace = Workspace.from_config(env.config)
         self.tasks = _load_tasks(args.task_file, args.instruction)
         self.task_index = min(max(0, args.task_index), len(self.tasks) - 1)
         self.prev_buttons = 0
@@ -385,7 +386,8 @@ class TeleopCollector:
             "source": "gamepad_teleop",
             "controller": self.args.controller,
             "grasp_assist": self.assist,
-            "frames": self.frames,
+            "frames": list(recorder.frames),
+            "num_frames": self.frames,
             "split": "train",
             "success": "manual",
             "success_z": self.args.success_z,
@@ -509,6 +511,8 @@ class TeleopCollector:
         if auto and self.recorder is None and active and self.armed:
             self.start()
             self.armed = False
+        target, _ = self.workspace.clamp(self.env.target_position)
+        self.env.set_target(target, self.env.target_rotation)
         self.env.command_gripper_norm(self.grip)
         self.env.step()
         if self.assist:

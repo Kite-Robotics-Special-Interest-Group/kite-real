@@ -41,7 +41,7 @@ def main() -> int:
     for episode in episodes:
         meta = json.loads((episode / "meta.json").read_text(encoding="utf-8"))
         groups[str(meta.get("task_id", "unknown"))].append(episode)
-        frames[episode.name] = int(meta.get("frames", 0))
+        frames[episode.name] = int(meta.get("num_frames", len(meta.get("frames", []))))
 
     rng = random.Random(args.seed)
     val: set[str] = set()
@@ -52,9 +52,7 @@ def main() -> int:
             count = max(1, round(len(group) * args.val_fraction))
             if args.max_val_frames > 0:
                 eligible = [
-                    path
-                    for path in group
-                    if frames.get(path.name, 0) <= args.max_val_frames
+                    path for path in group if frames.get(path.name, 0) <= args.max_val_frames
                 ]
             else:
                 eligible = group
