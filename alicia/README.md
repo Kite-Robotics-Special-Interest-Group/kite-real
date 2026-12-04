@@ -44,6 +44,53 @@ python scripts/alicia_xvla_realtime.py \
   --position-offset 0 -0.02 -0.015 --exec-steps 30 --duration 120
 ```
 
+## 手柄遥操作采集
+
+```bash
+# 打开可视化窗口；首次输入自动开始记录
+python scripts/alicia_teleop_collect.py
+
+# 指定预分配指令（configs/teleop_tasks.yaml 的索引）
+python scripts/alicia_teleop_collect.py --task-index 1
+
+# 保存后自动切到下一条指令
+python scripts/alicia_teleop_collect.py --cycle-tasks
+
+# 方块抬升后自动判定完成（默认手动 A 完成）
+python scripts/alicia_teleop_collect.py --auto-success
+
+# 只检查手柄（XInput + winmm fallback）
+python scripts/alicia_teleop_collect.py --self-test
+```
+
+- 指令标签：`configs/teleop_tasks.yaml`（如“拿起红色方块 / pick up the red block”）；D-pad 左右或键盘 `N/P` 切换，`--task-index` 指定
+- 左摇杆：base X/Y 平移；右摇杆：Z / yaw
+- RT/LT：夹爪闭合 / 张开；A/Start：任务完成，弹窗询问是否保存；B：取消
+- LB：取消并重置；RB：切换 free/front 相机；D-pad 左右切指令
+- 鼠标：左键旋转、右键平移、滚轮缩放；V 也可切换相机
+- 手柄状态默认在**独立窗口**，不遮挡 3D 画面；`--gamepad-panel hud/off` 可切回叠加/关闭
+- 接触摩擦已调高；默认开启演示吸附，`--no-grasp-assist` 可关闭
+- 数据：`outputs/alicia_teleop/<timestamp>/`（action/proprio/obs/meta.json）
+- episode 级划分：`python scripts/make_teleop_split.py --root outputs/alicia_teleop`，写入 `splits.json` 并更新 `meta.split`；长 episode 默认不进 val
+- 训练格式检查：`python scripts/check_teleop_format.py --root outputs/alicia_teleop`
+- 无手柄时可用键盘：W/S x、A/D y、Q/E z、Z/X yaw、O/C 夹爪、T 完成
+
+## 真机遥操作 GUI
+
+```bash
+# 只读检查：连接机器人、显示相机和手柄，不下发动作
+python scripts/alicia_real_teleop_gui.py --port COMx
+
+# 实际执行（确认急停/工作空间后）
+python scripts/alicia_real_teleop_gui.py --port COMx --execute
+```
+
+- GUI 左侧显示 front/wrist 相机，右侧显示连接状态、手柄图、采集帧数和操作引导
+- 首次输入自动开始记录；A/Start 完成并弹窗询问保存；B 丢弃；LB 保持/目标回当前
+- `--front-camera/--wrist-camera` 指定相机索引；`--speed-deg-s` 控制下发速度
+- 真机数据写入 `outputs/alicia_real_teleop/<timestamp>/`，格式与仿真示教一致
+- 未加 `--execute` 时是 **READ-ONLY**，不会移动机器人
+
 ## 当前边界
 
 - rot6d 已对齐官方行交错 `[b1x,b2x,b1y,b2y,b1z,b2z]`；
