@@ -115,3 +115,23 @@ def test_simulator_gripper_polarity():
         assert env.gripper_norm() == pytest.approx(1.0)
     finally:
         env.close()
+
+
+def test_simulator_gripper_command_polarity():
+    pytest.importorskip("mujoco")
+    if not (REPO_ROOT / "assets/synriard/mjcf/Alicia_D_v5_6").exists():
+        pytest.skip("Alicia-D assets are not downloaded")
+    from kite.sim.alicia import AliciaSimEnv
+
+    env = AliciaSimEnv()
+    try:
+        env.command_gripper_norm(0.0)
+        for _ in range(10):
+            env.step()
+        assert env.gripper_norm() < 0.1
+        env.command_gripper_norm(1.0)
+        for _ in range(20):
+            env.step()
+        assert env.gripper_norm() > 0.8
+    finally:
+        env.close()

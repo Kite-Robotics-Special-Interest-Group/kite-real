@@ -44,6 +44,31 @@ python scripts/alicia_xvla_realtime.py \
   --position-offset 0 -0.02 -0.015 --exec-steps 30 --duration 120
 ```
 
+## M50 + MuJoCo 闭环演示
+
+Host 运行 MuJoCo，M50 板端通过 HTTP 返回动作；视频按 20 fps 仿真时间录制 front/wrist 与 HUD。
+
+```bash
+# 离线链路验证：脚本策略 + 示教吸附，不依赖板端
+python scripts/alicia_m50_sim.py \
+  --policy mock --grasp-assist --episodes 1 --seed 0 \
+  --max-chunks 20 --exec-steps 10 \
+  --out-dir outputs/m50_alicia_demo/mock-assist-closed-first
+
+# 板端在线后：真实 M50 推理
+python scripts/alicia_m50_sim.py \
+  --policy m50 --server http://<board-ip>:8765 \
+  --model weights/X-VLA-WidowX-alicia19 \
+  --episodes 1 --seed 0 --max-chunks 20 --exec-steps 10 \
+  --out-dir outputs/m50_alicia_demo/m50-20261207
+```
+
+输出 `demo.mp4`、`report.json`、`trajectories.npz`。HUD 分别显示夹爪指令 `cmd`、
+实际指距归一化 `actual` 和吸附状态 `attached`。`--grasp-assist` 只有在 `actual >= 0.8`
+且方块靠近 TCP 时才附着，用于链路演示，不计物理抓取成功率；无辅助成功需
+`cube_z > 0.34` 且实际夹爪闭合连续 10 步。板端服务、模型契约和打包见 Kite 仓
+`docs/m50-alicia-board.md`。
+
 ## 手柄遥操作采集
 
 ```bash
